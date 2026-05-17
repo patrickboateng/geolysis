@@ -8,16 +8,17 @@ from geolysis.foundation import Foundation
 from geolysis.utils import round_
 
 
-@dataclass
-class AllowableBearingCapacityResult:
-    allowable_bearing_capacity: float
-    depth_factor: float
-    water_correction_factor: Optional[float] = None
-
+# @dataclass(slots=True)
+# class AllowableBearingCapacityResult:
+#     """Allowable Bearing Capacity Results"""
+#     allowable_bearing_capacity: float
+#     depth_factor: float
+#     water_correction_factor: Optional[float] = None
+#
 
 class AllowableBearingCapacity(ABC):
-    #: Maximum tolerable foundation settlement (mm).
     MAX_TOL_SETTLEMENT = 25.4
+    """Maximum tolerable foundation settlement (mm)."""
 
     def __init__(
         self,
@@ -44,7 +45,7 @@ class AllowableBearingCapacity(ABC):
 
     @property
     def tol_settlement(self) -> float:
-        """Tolerable settlement of foundation (mm)."""
+        """Tolerable settlement of foundation(mm)."""
         return self._tol_settlement
 
     @tol_settlement.setter
@@ -66,16 +67,6 @@ class AllowableBearingCapacity(ABC):
         depth = self.foundation_size.depth
         width = self.foundation_size.width
         return min(1.0 + 0.33 * depth / width, 1.33)
-
-    def bearing_capacity_results(self) -> AllowableBearingCapacityResult:
-        """Return bearing capacity results with intermediate calculations.
-
-        !!! info "Added in v0.11.0"
-        """
-        return AllowableBearingCapacityResult(
-            allowable_bearing_capacity=self.allowable_bearing_capacity(),
-            depth_factor=self._fd(),
-        )
 
     @round_(ndigits=1)
     def allowable_bearing_capacity(self) -> float:

@@ -1,7 +1,7 @@
 from geolysis.foundation import Foundation
 from geolysis.utils import isinf, round_
 
-from ._core import AllowableBearingCapacity, AllowableBearingCapacityResult
+from ._core import AllowableBearingCapacity
 
 
 class TerzaghiABC4PadFoundation(AllowableBearingCapacity):
@@ -74,11 +74,6 @@ class TerzaghiABC4PadFoundation(AllowableBearingCapacity):
             * (1 / (self._cw() * self._fd()))
             * self._sr()
         )
-
-    def bearing_capacity_results(self) -> AllowableBearingCapacityResult:
-        res = super().bearing_capacity_results()
-        res.water_correction_factor = self._cw()
-        return res
 
 
 class TerzaghiABC4MatFoundation(TerzaghiABC4PadFoundation):
