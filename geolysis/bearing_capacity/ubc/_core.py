@@ -1,30 +1,10 @@
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
 from typing import Annotated
 
 from func_validator import MustBeNonNegative, MustBePositive, validate_params
 
 from geolysis.foundation import Foundation
 from geolysis.utils import arctandeg, isinf, round_, tandeg
-
-
-@dataclass(frozen=True, slots=True)
-class UltimateBearingCapacityResult:
-    ultimate_bearing_capacity: float
-    allowable_bearing_capacity: float
-    allowable_applied_load: float
-    n_c: float
-    n_q: float
-    n_gamma: float
-    s_c: float
-    s_q: float
-    s_gamma: float
-    d_c: float
-    d_q: float
-    d_gamma: float
-    i_c: float
-    i_q: float
-    i_gamma: float
 
 
 class UltimateBearingCapacity(ABC):
@@ -190,16 +170,18 @@ class UltimateBearingCapacity(ABC):
         water_level = self.foundation_size.ground_water_level
 
         unit_wgt = self.moist_unit_wgt
+        unit_wgt_water = 9.81  # Unit Weight of Water = "9.81 kN/m^3"
 
         if not isinf(water_level):
-            wgt = self.saturated_unit_wgt - 9.81
-            if water_level < depth:
-                unit_wgt = wgt
-            else:
+            # wgt = self.saturated_unit_wgt - 9.81
+            unit_wgt = self.saturated_unit_wgt - unit_wgt_water
+
+            if water_level >= depth:
                 # d is the distance from the footing base to water level
                 d = water_level - depth
                 if d <= width:
-                    unit_wgt = wgt + (d / width) * (self.moist_unit_wgt - wgt)
+                    unit_wgt = (unit_wgt + (d / width) *
+                                (self.moist_unit_wgt - unit_wgt))
 
         return (
             coef
@@ -216,30 +198,6 @@ class UltimateBearingCapacity(ABC):
             self._cohesion_term(1.0)
             + self._surcharge_term()
             + self._embedment_term(0.5)
-        )
-
-    def bearing_capacity_results(self) -> UltimateBearingCapacityResult:
-        """Return a dictionary of bearing capacity results with
-        intermediate calculations.
-
-        !!! info "Added in v0.11.0"
-        """
-        return UltimateBearingCapacityResult(
-            ultimate_bearing_capacity=self.ultimate_bearing_capacity(),
-            allowable_bearing_capacity=self.allowable_bearing_capacity(),
-            allowable_applied_load=self.allowable_applied_load(),
-            n_c=self.n_c,
-            n_q=self.n_q,
-            n_gamma=self.n_gamma,
-            s_c=self.s_c,
-            s_q=self.s_q,
-            s_gamma=self.s_gamma,
-            d_c=self.d_c,
-            d_q=self.d_q,
-            d_gamma=self.d_gamma,
-            i_c=self.i_c,
-            i_q=self.i_q,
-            i_gamma=self.i_gamma,
         )
 
     @round_(ndigits=1)
