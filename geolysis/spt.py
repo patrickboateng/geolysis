@@ -357,7 +357,7 @@ class EnergyCorrection:
     @property
     def rod_length_correction(self) -> float:
         """Rod length correction factor."""
-        if 3.0 <= self.rod_length <= 4.0:
+        if self.rod_length <= 4.0:
             corr = 0.75
         elif 4.0 < self.rod_length <= 6.0:
             corr = 0.85
