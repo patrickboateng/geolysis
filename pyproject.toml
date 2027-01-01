@@ -15,7 +15,7 @@ keywords = [
     "standard-penetration-test-analysis",
 ]
 authors = [{ name = "Patrick Boateng", email = "boatengpato.pb@gmail.com" }]
-dependencies = ["func-validator"]
+dependencies = ["func-validator==1.6.0"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
