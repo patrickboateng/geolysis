@@ -8,36 +8,33 @@ __all__ = ["VesicUltimateBearingCapacity"]
 
 class VesicBearingCapacityFactors:
 
-    @staticmethod
+    @classmethod
     @round_(ndigits=2)
-    def n_c(friction_angle: float) -> float:
+    def n_c(cls, friction_angle: float) -> float:
         if isclose(friction_angle, 0.0):
-            return 5.14
-        return cotdeg(friction_angle) * (
-            VesicBearingCapacityFactors.n_q(friction_angle) - 1.0
-        )
+            _n_c = 5.14
+        else:
+            _n_c = cotdeg(friction_angle) * (cls.n_q(friction_angle) - 1.0)
+        return _n_c
 
-    @staticmethod
+    @classmethod
     @round_(ndigits=2)
-    def n_q(friction_angle: float) -> float:
+    def n_q(cls, friction_angle: float) -> float:
         return tandeg(45.0 + friction_angle / 2.0) ** 2.0 * exp(
             pi * tandeg(friction_angle)
         )
 
-    @staticmethod
+    @classmethod
     @round_(ndigits=2)
-    def n_gamma(friction_angle: float) -> float:
-        return (
-            2.0
-            * (VesicBearingCapacityFactors.n_q(friction_angle) + 1.0)
-            * tandeg(friction_angle)
-        )
+    def n_gamma(cls, friction_angle: float) -> float:
+        return 2.0 * (cls.n_q(friction_angle) + 1.0) * tandeg(friction_angle)
 
 
 class VesicShapeFactors:
-    @staticmethod
+    @classmethod
     @round_(ndigits=3)
     def s_c(
+        cls,
         friction_angle: float,
         f_width: float,
         f_length: float,
@@ -47,61 +44,66 @@ class VesicShapeFactors:
         n_c = VesicBearingCapacityFactors.n_c(friction_angle)
 
         if f_shape == Shape.STRIP:
-            return 1.0
+            _s_c = 1.0
         else:
-            return 1.0 + (f_width / f_length) * (n_q / n_c)
+            _s_c = 1.0 + (f_width / f_length) * (n_q / n_c)
 
-    @staticmethod
+        return _s_c
+
+    @classmethod
     @round_(ndigits=3)
     def s_q(
+        cls,
         friction_angle: float,
         f_width: float,
         f_length: float,
         f_shape: Shape,
     ) -> float:
         if f_shape == Shape.STRIP:
-            return 1.0
+            _s_q = 1.0
         else:
-            return 1.0 + (f_width / f_length) * tandeg(friction_angle)
+            _s_q = 1.0 + (f_width / f_length) * tandeg(friction_angle)
+        return _s_q
 
-    @staticmethod
+    @classmethod
     @round_(ndigits=3)
-    def s_gamma(f_width: float, f_length: float, f_shape: Shape) -> float:
+    def s_gamma(cls, f_width: float, f_length: float, f_shape: Shape) -> float:
         if f_shape == Shape.STRIP:
-            return 1.0
+            _s_gamma = 1.0
         else:
-            return 1.0 - 0.4 * (f_width / f_length)
+            _s_gamma = 1.0 - 0.4 * (f_width / f_length)
+        return _s_gamma
 
 
 class VesicDepthFactors:
 
-    @staticmethod
-    def _d_c(friction_angle: float, f_depth: float, f_width: float) -> float:
-        d_q = VesicDepthFactors.d_q(friction_angle, f_depth, f_width)
+    @classmethod
+    def _d_c(cls, friction_angle: float, f_depth: float, f_width: float) -> float:
+        d_q = cls.d_q(friction_angle, f_depth, f_width)
         n_c = VesicBearingCapacityFactors.n_c(friction_angle)
         return d_q - ((1.0 - d_q) / (n_c * tandeg(friction_angle)))
 
-    @staticmethod
+    @classmethod
     @round_(ndigits=3)
-    def d_c(friction_angle: float, f_depth: float, f_width: float) -> float:
+    def d_c(cls, friction_angle: float, f_depth: float, f_width: float) -> float:
         d2w = round(f_depth / f_width, 1)
 
         if d2w <= 1.0:
             if isclose(friction_angle, 0.0):
                 _d_c = 1.0 + 0.4 * d2w
             else:
-                _d_c = VesicDepthFactors._d_c(friction_angle, f_depth, f_width)
+                _d_c = cls._d_c(friction_angle, f_depth, f_width)
         else:
             if isclose(friction_angle, 0.0):
                 _d_c = 1.0 + 0.4 * atan(d2w)
             else:
-                _d_c = VesicDepthFactors._d_c(friction_angle, f_depth, f_width)
+                _d_c = cls._d_c(friction_angle, f_depth, f_width)
 
         return _d_c
 
-    @staticmethod
+    @classmethod
     @round_(ndigits=3)
-    def d_q(friction_angle: float, f_depth: float, f_width: float) -> float:
+    def d_q(cls, friction_angle: float, f_depth: float, f_width: float) -> float:
         d2w = f_depth / f_width
 
         if d2w <= 1.0:
@@ -120,33 +122,36 @@ class VesicDepthFactors:
                 _d_q = 1.0
             else:
                 _d_q = 1.0 + (
-                    2.0 * tandeg(friction_angle) * (1 - sindeg(friction_angle)) ** 2
+                    2.0 * tandeg(friction_angle) *
+                    (1 - sindeg(friction_angle)) ** 2
                 ) * atan(d2w)
         return _d_q
 
-    @staticmethod
-    def d_gamma() -> float:
+    @classmethod
+    def d_gamma(cls) -> float:
         return 1.0
 
 
 class VesicInclinationFactors:
 
-    @staticmethod
+    @classmethod
     @round_(ndigits=3)
-    def i_c(load_angle: float) -> float:
+    def i_c(cls, load_angle: float) -> float:
         return (1.0 - load_angle / 90.0) ** 2.0
 
-    @staticmethod
+    @classmethod
     @round_(ndigits=3)
-    def i_q(load_angle: float) -> float:
-        return VesicInclinationFactors.i_c(load_angle)
+    def i_q(cls, load_angle: float) -> float:
+        return cls.i_c(load_angle)
 
-    @staticmethod
+    @classmethod
     @round_(ndigits=3)
-    def i_gamma(friction_angle: float, load_angle: float) -> float:
+    def i_gamma(cls, friction_angle: float, load_angle: float) -> float:
         if isclose(friction_angle, 0.0):
-            return 1.0
-        return (1.0 - load_angle / friction_angle) ** 2.0
+            _i_gamma = 1.0
+        else:
+            _i_gamma = (1.0 - load_angle / friction_angle) ** 2.0
+        return _i_gamma
 
 
 class VesicUltimateBearingCapacity(UltimateBearingCapacity):

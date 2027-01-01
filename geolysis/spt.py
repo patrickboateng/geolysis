@@ -9,6 +9,7 @@ from func_validator import (
     MustBeMemberOf,
     MustBeNonNegative,
     MustBePositive,
+    MustBeTruthy,
     MustHaveLengthGreaterThan,
     MustHaveValuesBetween,
     validate_params,
@@ -266,7 +267,8 @@ class EnergyCorrection:
     @validate_params
     def recorded_spt_n_value(
         self,
-        recorded_spt_n_value: Annotated[int, MustBeBetween(min_value=0, max_value=100)],
+        recorded_spt_n_value: Annotated[int,
+                                        MustBeBetween(min_value=0, max_value=100)],
     ) -> None:
         self._recorded_spt_value = recorded_spt_n_value
 
@@ -443,9 +445,7 @@ class OPC(ABC):
 
 
 class GibbsHoltzOPC(OPC):
-    """Overburden Pressure Correction according to
-    `Gibbs & Holtz (1957)`.
-    """
+    """Overburden Pressure Correction according to `Gibbs & Holtz (1957)`."""
 
     @property
     def eop(self) -> float:
@@ -612,6 +612,7 @@ class OPCMethod(AbstractStrEnum):
     """Skempton method for overburden pressure correction."""
 
 
+@enum.global_enum
 class DilatancyCorrectionMethod(AbstractStrEnum):
     NON_WATER_AWARE = enum.auto()
     WATER_AWARE = enum.auto()
@@ -624,6 +625,9 @@ _opc_methods: Final = {
     OPCMethod.LIAO: LiaoWhitmanOPC,
     OPCMethod.SKEMPTON: SkemptonOPC,
 }
+
+_errmsg = "foundation_size must be provided when dilatancy_corr_method " \
+          "is WATER_AWARE"
 
 
 @validate_params
@@ -638,11 +642,13 @@ def correct_spt_n_value(
     sampler_type: SamplerType = SamplerType.STANDARD,
     opc_method: OPCMethod = "gibbs",
     dilatancy_corr_method: Annotated[
-        Optional[DilatancyCorrectionMethod], MustBeMemberOf(DilatancyCorrectionMethod)
+        Optional[DilatancyCorrectionMethod],
+        MustBeMemberOf(DilatancyCorrectionMethod)
     ] = None,
     foundation_size: Annotated[
         Foundation,
-        DependsOn(dilatancy_corr_method=DilatancyCorrectionMethod.WATER_AWARE),
+        DependsOn(cdtn_args={"dilatancy_corr_method": (
+            MustBeTruthy, _errmsg, WATER_AWARE)}),
     ] = None,
 ) -> float:
     """SPT N-value correction for overburden pressure and groundwater
@@ -675,16 +681,13 @@ def correct_spt_n_value(
     corr_spt_n_value = opc_corr.corrected_spt_n_value()
 
     if dilatancy_corr_method is not None:
-        if dilatancy_corr_method == DilatancyCorrectionMethod.NON_WATER_AWARE:
+        if dilatancy_corr_method == NON_WATER_AWARE:
             dil_corr = DilatancyCorrection(corr_spt_n_value=corr_spt_n_value)
             corr_spt_n_value = dil_corr.corrected_spt_n_value()
         else:
-            dil_corr = DilatancyCorrection2(
-                corr_spt_n_value=corr_spt_n_value,
-                foundation_size=foundation_size,
-            )
+            dil_corr = DilatancyCorrection2(corr_spt_n_value=corr_spt_n_value,
+                                            foundation_size=foundation_size,)
             corr_spt_n_value = dil_corr.corrected_spt_n_value()
-
     return corr_spt_n_value
 
 
@@ -692,7 +695,8 @@ def correct_spt_n_value(
 def create_overburden_pressure_correction(
     std_spt_n_value: float,
     eop: float,
-    opc_method: Annotated[OPCMethod | str, MustBeMemberOf(OPCMethod)] = "gibbs",
+    opc_method: Annotated[OPCMethod | str,
+                          MustBeMemberOf(OPCMethod)] = "gibbs",
 ):
     """A factory function that encapsulates the creation of overburden
     pressure correction.

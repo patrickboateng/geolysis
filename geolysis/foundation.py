@@ -8,6 +8,7 @@ from func_validator import (
     MustBeMemberOf,
     MustBeNonNegative,
     MustBePositive,
+    MustBeTruthy,
     validate_params,
 )
 
@@ -45,7 +46,9 @@ class Shape(AbstractStrEnum):
     """Square foundation, commonly used for isolated footings."""
 
     RECTANGLE = enum.auto()
-    """Rectangular foundation, used when length and width differ significantly."""
+    """Rectangular foundation, used when length and width
+    differ significantly.
+    """
 
 
 class FoundationType(AbstractStrEnum):
@@ -64,7 +67,7 @@ class FoundationType(AbstractStrEnum):
     """Alias for PAD foundation (isolated footing)."""
 
     MAT = enum.auto()
-    """Mat foundation, a large, continuous slab supporting multiple columns or 
+    """Mat foundation, a large, continuous slab supporting multiple columns or
     walls.
     """
 
@@ -177,12 +180,13 @@ class CircularFooting(FootingSize):
     def width(self, width: float):
         self.diameter = width
 
-    # Not checking for positive as diameter setter already does that
     @property
     def length(self):
         """Diameter of foundation footing (m)."""
         return self.diameter
 
+    # Not checking for a positive value because
+    # diameter setter already checks for that.
     @length.setter
     def length(self, length: float):
         self.diameter = length
@@ -283,8 +287,7 @@ class Foundation:
                              footing (m).
         :param load_angle: Inclination of the applied load with the
                            vertical ($\alpha^{\circ}$)
-        :param ground_water_level: Depth of the water below ground level
-                                   (m).
+        :param ground_water_level: Depth of the water below ground level (m).
         :param foundation_type: Type of foundation.
         """
         self.depth = depth
@@ -336,7 +339,9 @@ class Foundation:
 
     @eccentricity.setter
     @validate_params
-    def eccentricity(self, eccentricity: Annotated[float, MustBeNonNegative()]) -> None:
+    def eccentricity(self, eccentricity: Annotated[float,
+                                                   MustBeNonNegative()]
+                     ) -> None:
         self._eccentricity = eccentricity
 
     @property
@@ -348,7 +353,8 @@ class Foundation:
     @validate_params
     def load_angle(
         self,
-        load_angle: Annotated[float, MustBeBetween(min_value=0.0, max_value=90.0)],
+        load_angle: Annotated[float,
+                              MustBeBetween(min_value=0.0, max_value=90.0)],
     ) -> None:
         self._load_angle = load_angle
 
@@ -374,7 +380,8 @@ class Foundation:
     @validate_params
     def foundation_type(
         self,
-        foundation_type: Annotated[FoundationType, MustBeMemberOf(FoundationType)],
+        foundation_type: Annotated[FoundationType,
+                                   MustBeMemberOf(FoundationType)],
     ):
         self._foundation_type = foundation_type
 
@@ -392,11 +399,9 @@ class Foundation:
         """Returns the `effective_width`, `length`, and `footing_shape`
         of the foundation footing.
         """
-        width, length, shape = (
-            self.effective_width,
-            self.length,
-            self.footing_shape,
-        )
+        width = self.effective_width
+        length = self.length
+        shape = self.footing_shape
 
         if not isclose(width, length) and shape != Shape.STRIP:
             shape = Shape.RECTANGLE
@@ -404,11 +409,17 @@ class Foundation:
         return width, length, shape
 
 
+_errmsg = "length must be provided if shape of the footing is a rectangle."
+
+
 @validate_params
 def create_foundation(
     depth: float,
     width: float,
-    length: Annotated[Optional[float], DependsOn(shape=Shape.RECTANGLE)] = None,
+    length: Annotated[Optional[float],
+                      DependsOn(cdtn_args={"shape": (
+                          MustBeTruthy(), _errmsg, Shape.RECTANGLE)})
+                      ] = None,
     eccentricity: float = 0.0,
     load_angle: float = 0.0,
     ground_water_level: Optional[float] = inf,
@@ -448,11 +459,9 @@ def create_foundation(
     else:  # RECTANGLE
         footing_size = RectangularFooting(width=width, length=length)
 
-    return Foundation(
-        depth=depth,
-        eccentricity=eccentricity,
-        load_angle=load_angle,
-        ground_water_level=ground_water_level,
-        foundation_type=foundation_type,
-        footing_size=footing_size,
-    )
+    return Foundation(depth=depth,
+                      eccentricity=eccentricity,
+                      load_angle=load_angle,
+                      ground_water_level=ground_water_level,
+                      foundation_type=foundation_type,
+                      footing_size=footing_size,)

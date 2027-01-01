@@ -12,28 +12,24 @@ __all__ = [
 
 class TerzaghiBearingCapacityFactors:
 
-    @staticmethod
+    @classmethod
     @round_(ndigits=2)
-    def n_c(friction_angle: float) -> float:
+    def n_c(cls, friction_angle: float) -> float:
         if isclose(friction_angle, 0.0):
             return 5.7
-        return cotdeg(friction_angle) * (
-            TerzaghiBearingCapacityFactors.n_q(friction_angle) - 1.0
-        )
+        return cotdeg(friction_angle) * (cls.n_q(friction_angle) - 1.0)
 
-    @staticmethod
+    @classmethod
     @round_(ndigits=2)
-    def n_q(friction_angle: float) -> float:
+    def n_q(cls, friction_angle: float) -> float:
         return exp(
             (3.0 * pi / 2.0 - deg2rad(friction_angle)) * tandeg(friction_angle)
         ) / (2.0 * (cosdeg(45.0 + friction_angle / 2.0)) ** 2.0)
 
-    @staticmethod
+    @classmethod
     @round_(ndigits=2)
-    def n_gamma(friction_angle: float) -> float:
-        return (TerzaghiBearingCapacityFactors.n_q(friction_angle) - 1.0) * tandeg(
-            1.4 * friction_angle
-        )
+    def n_gamma(cls, friction_angle: float) -> float:
+        return (cls.n_q(friction_angle) - 1.0) * tandeg(1.4 * friction_angle)
 
 
 class TerzaghiUltimateBearingCapacity(UltimateBearingCapacity):

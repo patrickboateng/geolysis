@@ -7,7 +7,74 @@ from geolysis.foundation import Foundation
 from geolysis.utils import arctandeg, isinf, round_, tandeg
 
 
-class UltimateBearingCapacity(ABC):
+class UBCMixin:
+    """
+    A mixin class for ultimate bearing capacity which implements the
+    `ultimate_bearing_method` method.
+    """
+
+    def _cohesion_term(self, coef: float = 1.0) -> float:
+        return coef * self.cohesion * self.n_c * self.s_c * self.d_c * self.i_c
+
+    def _surcharge_term(self) -> float:
+        depth = self.foundation_size.depth
+        water_level = self.foundation_size.ground_water_level
+        unit_wgt = self.moist_unit_wgt
+        eop = unit_wgt * depth
+
+        # If there is the presence of water table.
+        if not isinf(water_level):
+            if water_level < depth:
+                d_1 = water_level
+                # d2 is the distance from the footing base to water level
+                d_2 = depth - d_1
+                unit_wgt = self.saturated_unit_wgt - 9.81
+                eop = self.moist_unit_wgt * d_1 + unit_wgt * d_2
+
+        return eop * self.n_q * self.s_q * self.d_q * self.i_q
+
+    def _embedment_term(self, coef: float = 0.5) -> float:
+        depth = self.foundation_size.depth
+        width = self.foundation_size.effective_width
+        water_level = self.foundation_size.ground_water_level
+
+        unit_wgt = self.moist_unit_wgt
+        unit_wgt_water = 9.81  # Unit Weight of Water = "9.81 kN/m^3"
+
+        if not isinf(water_level):
+            unit_wgt = self.saturated_unit_wgt - unit_wgt_water
+
+            if water_level >= depth:
+                # d is the distance from the footing base to water level
+                d = water_level - depth
+                if d <= width:  # pragma: no branch
+                    unit_wgt = (unit_wgt + (d / width) *
+                                (self.moist_unit_wgt - unit_wgt))
+
+        return (
+            coef
+            * unit_wgt
+            * width
+            * self.n_gamma
+            * self.s_gamma
+            * self.d_gamma
+            * self.i_gamma
+        )
+
+    def _bearing_capacity(self) -> float:
+        return (
+            self._cohesion_term(1.0)
+            + self._surcharge_term()
+            + self._embedment_term(0.5)
+        )
+
+    @round_(ndigits=1)
+    def ultimate_bearing_capacity(self) -> float:
+        """Calculates the ultimate bearing capacity."""
+        return self._bearing_capacity()
+
+
+class UltimateBearingCapacity(UBCMixin, ABC):
     def __init__(
         self,
         friction_angle: float,
@@ -16,7 +83,6 @@ class UltimateBearingCapacity(ABC):
         foundation_size: Foundation,
         saturated_unit_wgt: float = 20.5,
         apply_local_shear: bool = False,
-        factor_of_safety: float = 3.0,
     ) -> None:
         r"""
         :param friction_angle: Internal angle of friction for general
@@ -36,7 +102,6 @@ class UltimateBearingCapacity(ABC):
         self.moist_unit_wgt = moist_unit_wgt
         self.foundation_size = foundation_size
         self.saturated_unit_wgt = saturated_unit_wgt
-        self.factor_of_safety = factor_of_safety
         self.apply_local_shear = apply_local_shear
 
     @property
@@ -51,9 +116,13 @@ class UltimateBearingCapacity(ABC):
         $$
 
         """
+        friction_angle = self._friction_angle
+
         if self.apply_local_shear:
-            return arctandeg((2.0 / 3.0) * tandeg(self._friction_angle))
-        return self._friction_angle
+            friction_angle = arctandeg(
+                (2.0 / 3.0) * tandeg(friction_angle))
+
+        return friction_angle
 
     @friction_angle.setter
     @validate_params
@@ -144,86 +213,6 @@ class UltimateBearingCapacity(ABC):
     @property
     def i_gamma(self) -> float:
         return 1.0
-
-    def _cohesion_term(self, coef: float = 1.0) -> float:
-        return coef * self.cohesion * self.n_c * self.s_c * self.d_c * self.i_c
-
-    def _surcharge_term(self) -> float:
-        depth = self.foundation_size.depth
-        water_level = self.foundation_size.ground_water_level
-        unit_wgt = self.moist_unit_wgt
-        eop = unit_wgt * depth
-
-        if not isinf(water_level):
-            if water_level < depth:
-                d_1 = water_level
-                # d2 is the distance from the footing base to water level
-                d_2 = depth - d_1
-                unit_wgt = self.saturated_unit_wgt - 9.81
-                eop = self.moist_unit_wgt * d_1 + unit_wgt * d_2
-
-        return eop * self.n_q * self.s_q * self.d_q * self.i_q
-
-    def _embedment_term(self, coef: float = 0.5) -> float:
-        depth = self.foundation_size.depth
-        width = self.foundation_size.effective_width
-        water_level = self.foundation_size.ground_water_level
-
-        unit_wgt = self.moist_unit_wgt
-        unit_wgt_water = 9.81  # Unit Weight of Water = "9.81 kN/m^3"
-
-        if not isinf(water_level):
-            # wgt = self.saturated_unit_wgt - 9.81
-            unit_wgt = self.saturated_unit_wgt - unit_wgt_water
-
-            if water_level >= depth:
-                # d is the distance from the footing base to water level
-                d = water_level - depth
-                if d <= width:
-                    unit_wgt = (unit_wgt + (d / width) *
-                                (self.moist_unit_wgt - unit_wgt))
-
-        return (
-            coef
-            * unit_wgt
-            * width
-            * self.n_gamma
-            * self.s_gamma
-            * self.d_gamma
-            * self.i_gamma
-        )
-
-    def _bearing_capacity(self) -> float:
-        return (
-            self._cohesion_term(1.0)
-            + self._surcharge_term()
-            + self._embedment_term(0.5)
-        )
-
-    @round_(ndigits=1)
-    def ultimate_bearing_capacity(self) -> float:
-        """Calculates the ultimate bearing capacity.
-
-        !!! info "Added in v0.12.0"
-        """
-        return self._bearing_capacity()
-
-    @round_(ndigits=1)
-    def allowable_bearing_capacity(self) -> float:
-        """Calculates the allowable bearing capacity.
-
-        !!! info "Added in v0.12.0"
-        """
-        return self._bearing_capacity() / self.factor_of_safety
-
-    @round_(ndigits=1)
-    def allowable_applied_load(self) -> float:
-        """Calculates the allowable applied load.
-
-        !!! info "Added in v0.12.0"
-        """
-        area = self.foundation_size.foundation_area()
-        return self.allowable_bearing_capacity() * area
 
     @property
     @abstractmethod

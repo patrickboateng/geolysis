@@ -1,6 +1,6 @@
 import enum
 from dataclasses import dataclass
-from typing import Annotated, Optional, Sequence
+from typing import Annotated, Optional, Sequence, NamedTuple
 
 from func_validator import (
     DependsOn,
@@ -173,7 +173,7 @@ class USCSSymbol(_Clf):
     OH = ("OH", "Organic silts with high plasticity")
     """Organic silts with high plasticity"""
 
-    Pt = ("Pt", "Highly organic soils")
+    PT = ("Pt", "Highly organic soils")
     """Highly organic soils"""
 
 
@@ -234,7 +234,7 @@ class AtterbergLimits:
 
     A_LINE = __A_LINE()
     """The ``A-line`` determines if a soil is clayey or silty.
-    
+
     $A = 0.73(LL - 20.0)$
     """
 
@@ -280,7 +280,7 @@ class AtterbergLimits:
         plastic_limit: Annotated[
             float,
             MustBeNonNegative(),
-            DependsOn("liquid_limit", args_strategy=MustBeLessThanOrEqual),
+            DependsOn(cmpr_args={"liquid_limit": (MustBeLessThanOrEqual, "")})
         ],
     ):
         self._plastic_limit = plastic_limit
@@ -353,19 +353,10 @@ class AtterbergLimits:
         return ((self.liquid_limit - nmc) / self.plasticity_index) * 100.0
 
 
-class _SizeDistribution:
-    """Particle size distribution of soil sample.
-
-    Features obtained from the Particle Size Distribution graph.
-    """
-
-    def __init__(self, d_10: float, d_30: float, d_60: float):
-        self.d_10 = d_10
-        self.d_30 = d_30
-        self.d_60 = d_60
-
-    def __iter__(self):
-        return iter([self.d_10, self.d_30, self.d_60])
+class _SizeDistribution(NamedTuple):
+    d_10: float
+    d_30: float
+    d_60: float
 
     @property
     def coeff_of_curvature(self) -> float:
@@ -397,8 +388,56 @@ class _SizeDistribution:
 
     def has_particle_sizes(self) -> bool:
         """Checks if particle sizes are provided."""
-        return all((self.d_10, self.d_30, self.d_60))
+        # return all((self.d_10, self.d_30, self.d_60))
+        return all(self)
 
+
+# class _SizeDistribution:
+#     """Particle size distribution of soil sample.
+#
+#     Features obtained from the Particle Size Distribution graph.
+#     """
+#
+#     def __init__(self, d_10: float, d_30: float, d_60: float):
+#         self.d_10 = d_10
+#         self.d_30 = d_30
+#         self.d_60 = d_60
+#
+#     def __iter__(self):
+#         return iter([self.d_10, self.d_30, self.d_60])
+#
+#     @property
+#     def coeff_of_curvature(self) -> float:
+#         return (self.d_30**2.0) / (self.d_60 * self.d_10)
+#
+#     @property
+#     def coeff_of_uniformity(self) -> float:
+#         return self.d_60 / self.d_10
+#
+#     def grade(self, coarse_soil: USCSSymbol) -> USCSSymbol:
+#         """Grade of soil sample. Soil grade can either be well graded or
+#         poorly graded.
+#
+#         :param coarse_soil: Coarse fraction of the soil sample.
+#         """
+#         if coarse_soil is USCSSymbol.GRAVEL:
+#             if 1 < self.coeff_of_curvature < 3 and self.coeff_of_uniformity >= 4:
+#                 grade = USCSSymbol.WELL_GRADED
+#             else:
+#                 grade = USCSSymbol.POORLY_GRADED
+#             return grade
+#
+#         # coarse soil is sand
+#         if 1 < self.coeff_of_curvature < 3 and self.coeff_of_uniformity >= 6:
+#             grade = USCSSymbol.WELL_GRADED
+#         else:
+#             grade = USCSSymbol.POORLY_GRADED
+#         return grade
+#
+#     def has_particle_sizes(self) -> bool:
+#         """Checks if particle sizes are provided."""
+#         return all((self.d_10, self.d_30, self.d_60))
+#
 
 class PSD:
     """Quantitative proportions by mass of various sizes of particles

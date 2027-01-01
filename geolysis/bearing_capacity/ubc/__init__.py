@@ -12,6 +12,7 @@ from ._terzaghi_ubc import (
     TerzaghiUBC4RectangularFooting,
     TerzaghiUBC4SquareFooting,
     TerzaghiUBC4StripFooting,
+    TerzaghiBearingCapacityFactors,
 )
 from ._vesic_ubc import VesicUltimateBearingCapacity
 
@@ -20,6 +21,7 @@ __all__ = [
     "TerzaghiUBC4CircularFooting",
     "TerzaghiUBC4RectangularFooting",
     "TerzaghiUBC4SquareFooting",
+    "TerzaghiBearingCapacityFactors",
     "VesicUltimateBearingCapacity",
     "UBCMethod",
     "create_ubc_4_all_soils",
@@ -59,14 +61,15 @@ def create_ubc_4_all_soils(
     depth: float,
     width: float,
     length: Optional[float] = None,
-    factor_of_safety: float = 3.0,
+    # factor_of_safety: float = 3.0,
     saturated_unit_wgt: float = 20.5,
     eccentricity: float = 0.0,
     ground_water_level: Optional[float] = inf,
     load_angle: float = 0.0,
     apply_local_shear: bool = False,
     shape: Shape | str = "square",
-    ubc_method: Annotated[UBCMethod | str, MustBeMemberOf(UBCMethod)] = "vesic",
+    ubc_method: Annotated[UBCMethod | str,
+                          MustBeMemberOf(UBCMethod)] = "vesic",
 ) -> UltimateBearingCapacity:
     r"""A factory function that encapsulate the creation of ultimate
     bearing capacity.
@@ -79,7 +82,6 @@ def create_ubc_4_all_soils(
     :param depth: Depth of foundation (m).
     :param width: Width of foundation footing (m).
     :param length: Length of foundation footing (m).
-    :param factor_of_safety: Factor of safety.
     :param saturated_unit_wgt: Saturated unit weight of soil ($kN/m^3$).
     :param eccentricity: The deviation of the foundation load from the
                          center of gravity of the foundation footing.
@@ -92,11 +94,9 @@ def create_ubc_4_all_soils(
     :param ubc_method: Type of allowable bearing capacity calculation to
                      apply.
 
-    :raises ValidationError: Raised if ubc_type is not supported.
-    :raises ValidationError: Raised if an invalid footing shape is
-                             provided.
-    :raises ValidationError: Raised when length is not provided for a
-                             rectangular footing.
+    :raises ValidationError: Raised if `ubc_type` is not supported, invalid
+                             `footing_shape` is provided, and when `length`
+                             is not provided for a rectangular footing type.
     """
 
     ubc_method = UBCMethod(ubc_method)
@@ -121,7 +121,7 @@ def create_ubc_4_all_soils(
         friction_angle=friction_angle,
         cohesion=cohesion,
         moist_unit_wgt=moist_unit_wgt,
-        factor_of_safety=factor_of_safety,
+        # factor_of_safety=factor_of_safety,
         saturated_unit_wgt=saturated_unit_wgt,
         foundation_size=fnd_size,
         apply_local_shear=apply_local_shear,
