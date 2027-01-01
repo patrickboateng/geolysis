@@ -4,7 +4,7 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-func-validator = "*"
+func-validator = "==1.6.0"
 
 [dev-packages]
 pytest = "==8.4.1"
