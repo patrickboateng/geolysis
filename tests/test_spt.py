@@ -65,6 +65,7 @@ class TestEnergyCorrection:
         ],
         [
             (30, 0.6, 65.0, 3, HammerType.DONUT_1, SamplerType.STANDARD, 22.5),
+            (30, 0.6, 65.0, 2, HammerType.DONUT_1, SamplerType.STANDARD, 22.5),
             (30, 0.6, 120.0, 5, HammerType.AUTOMATIC, SamplerType.NON_STANDARD, 37.5),
             (30, 0.6, 170.0, 7, HammerType.DONUT_2, SamplerType.STANDARD, 27.3),
             (30, 0.6, 65.0, 12, HammerType.SAFETY, SamplerType.STANDARD, 27.5),
