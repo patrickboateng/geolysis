@@ -79,9 +79,7 @@ class SPT:
 
     @property
     def corrected_spt_n_values(self) -> Sequence[float]:
-        """
-        Corrected SPT N-values within the foundation influence zone.
-        """
+        """Corrected SPT N-values within the foundation influence zone."""
         return self._corrected_spt_n_values
 
     @corrected_spt_n_values.setter
@@ -128,8 +126,7 @@ class SPT:
 
     @round_(ndigits=1)
     def n_design(self):
-        r"""Calculates the SPT N-design within the foundation influence
-        zone.
+        r"""Calculates the SPT N-design within the foundation influence zone.
 
         If `method="min"`, it returns the minimum N-value within the
         foundation influence zone as the SPT N-design value. This
@@ -267,8 +264,9 @@ class EnergyCorrection:
     @validate_params
     def recorded_spt_n_value(
         self,
-        recorded_spt_n_value: Annotated[int,
-                                        MustBeBetween(min_value=0, max_value=100)],
+        recorded_spt_n_value: Annotated[
+            int, MustBeBetween(min_value=0, max_value=100)
+        ],
     ) -> None:
         self._recorded_spt_value = recorded_spt_n_value
 
@@ -379,13 +377,12 @@ class EnergyCorrection:
 
         `ENERGY`: 0.6, 0.55, etc
         """
-        numerator = (
+        return (
             self.hammer_efficiency
             * self.borehole_diameter_correction
             * self.sampler_correction
             * self.rod_length_correction
-        )
-        return numerator / self.energy_percentage
+        ) / self.energy_percentage
 
     @round_(ndigits=1)
     def standardized_spt_n_value(self) -> float:
@@ -506,9 +503,7 @@ class PeckOPC(OPC):
 
 
 class LiaoWhitmanOPC(OPC):
-    """Overburden Pressure Correction according to
-    `Liao & Whitman (1986)`.
-    """
+    """Overburden Pressure Correction according to `Liao & Whitman (1986)`."""
 
     def correction(self) -> float:
         r"""SPT Correction."""
@@ -533,9 +528,8 @@ class DilatancyCorrection:
 
     def __init__(self, corr_spt_n_value: float):
         """
-        :param corr_spt_n_value: SPT N-value standardized for field
-                                 procedures and/or corrected for
-                                 overburden pressure.
+        :param corr_spt_n_value: SPT N-value standardized for field procedures 
+                                 and/or corrected for overburden pressure.
         """
         self.corr_spt_n_value = corr_spt_n_value
 
@@ -560,8 +554,10 @@ class DilatancyCorrection:
     def corrected_spt_n_value(self) -> float:
         r"""Corrected SPT N-value for presence of water."""
         if self.corr_spt_n_value <= 15.0:
-            return self.corr_spt_n_value
-        return 15.0 + 0.5 * (self.corr_spt_n_value - 15.0)
+            _corr_spt_n_value = self.corr_spt_n_value
+        else:
+            _corr_spt_n_value = 15.0 + 0.5 * (self.corr_spt_n_value - 15.0)
+        return _corr_spt_n_value
 
 
 class DilatancyCorrection2(DilatancyCorrection):
@@ -618,7 +614,7 @@ class DilatancyCorrectionMethod(AbstractStrEnum):
     WATER_AWARE = enum.auto()
 
 
-_opc_methods: Final = {
+_OPC_METHODS: Final = {
     OPCMethod.GIBBS: GibbsHoltzOPC,
     OPCMethod.BAZARAA: BazaraaPeckOPC,
     OPCMethod.PECK: PeckOPC,
@@ -628,6 +624,7 @@ _opc_methods: Final = {
 
 _errmsg = "foundation_size must be provided when dilatancy_corr_method " \
           "is WATER_AWARE"
+_DCM = DilatancyCorrectionMethod
 
 
 @validate_params
@@ -641,14 +638,14 @@ def correct_spt_n_value(
     hammer_type: HammerType = HammerType.DONUT_1,
     sampler_type: SamplerType = SamplerType.STANDARD,
     opc_method: OPCMethod = "gibbs",
-    dilatancy_corr_method: Annotated[
-        Optional[DilatancyCorrectionMethod],
-        MustBeMemberOf(DilatancyCorrectionMethod)
-    ] = None,
+    dilatancy_corr_method: Annotated[Optional[_DCM],
+                                     MustBeMemberOf(DilatancyCorrectionMethod)
+                                     ] = None,
     foundation_size: Annotated[
         Foundation,
-        DependsOn(cdtn_args={"dilatancy_corr_method": (
-            MustBeTruthy, _errmsg, WATER_AWARE)}),
+        DependsOn(cdtn_args={"dilatancy_corr_method": (MustBeTruthy,
+                                                       _errmsg,
+                                                       _DCM.WATER_AWARE)}),
     ] = None,
 ) -> float:
     """SPT N-value correction for overburden pressure and groundwater
@@ -666,22 +663,22 @@ def correct_spt_n_value(
     :param dilatancy_corr_method: Dilatancy correction method.
     :param foundation_size: Foundation size.
     """
-    energy_correction = EnergyCorrection(
-        recorded_spt_n_value,
-        energy_percentage=energy_percentage,
-        borehole_diameter=borehole_diameter,
-        rod_length=rod_length,
-        hammer_type=hammer_type,
-        sampler_type=sampler_type,
-    )
+    energy_correction = EnergyCorrection(recorded_spt_n_value,
+                                         energy_percentage=energy_percentage,
+                                         borehole_diameter=borehole_diameter,
+                                         rod_length=rod_length,
+                                         hammer_type=hammer_type,
+                                         sampler_type=sampler_type)
     std_spt_n_value = energy_correction.standardized_spt_n_value()
     opc_corr = create_overburden_pressure_correction(
-        std_spt_n_value=std_spt_n_value, eop=eop, opc_method=opc_method
+        std_spt_n_value=std_spt_n_value,
+        eop=eop,
+        opc_method=opc_method
     )
     corr_spt_n_value = opc_corr.corrected_spt_n_value()
 
     if dilatancy_corr_method is not None:
-        if dilatancy_corr_method == NON_WATER_AWARE:
+        if dilatancy_corr_method == _DCM.NON_WATER_AWARE:
             dil_corr = DilatancyCorrection(corr_spt_n_value=corr_spt_n_value)
             corr_spt_n_value = dil_corr.corrected_spt_n_value()
         else:
@@ -707,6 +704,5 @@ def create_overburden_pressure_correction(
     :param opc_method: Overburden Pressure Correction type to apply.
     """
     opc_method = OPCMethod(opc_method)
-    opc_class = _opc_methods[opc_method]
-    opc_corr = opc_class(std_spt_n_value=std_spt_n_value, eop=eop)
-    return opc_corr
+    opc_class = _OPC_METHODS[opc_method]
+    return opc_class(std_spt_n_value=std_spt_n_value, eop=eop)

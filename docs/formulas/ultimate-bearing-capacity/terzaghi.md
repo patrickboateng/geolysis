@@ -15,19 +15,19 @@ found below:
 - $N_{\gamma} = 2(N_q + 1) \cdot \tan(\phi) \rightarrow \text{Vesic (1973)}$
 
 
-## Terzaghi Bearing Capacity for Strip footing
+## Bearing Capacity for Strip footing
 
 $$q_u = cN_c + qN_q + 0.5 \gamma BN_{\gamma}$$
 
-## Terzaghi Bearing Capacity for Circular footing
+## Bearing Capacity for Circular footing
 
 $$q_u = 1.3cN_c + qN_q + 0.3 \gamma BN_{\gamma}$$
 
-## Terzaghi Bearing Capacity for Square footing
+## Bearing Capacity for Square footing
 
 $$q_u = 1.3cN_c + qN_q + 0.4 \gamma BN_{\gamma}$$
 
-## Terzaghi Bearing Capacity for Rectangular footing
+## Bearing Capacity for Rectangular footing
 
 $$
 q_u = \left(1 + 0.3 \cdot \dfrac{B}{L} \right) c N_c + qN_q +

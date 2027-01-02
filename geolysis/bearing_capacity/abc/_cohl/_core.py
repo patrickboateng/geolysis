@@ -1,20 +1,13 @@
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from typing import Annotated, Optional
+from typing import Annotated
 
-from func_validator import MustBeLessThanOrEqual, MustBeNonNegative, validate_params
+from func_validator import (MustBeLessThanOrEqual,
+                            MustBeNonNegative,
+                            validate_params, )
 
 from geolysis.foundation import Foundation
 from geolysis.utils import round_
 
-
-# @dataclass(slots=True)
-# class AllowableBearingCapacityResult:
-#     """Allowable Bearing Capacity Results"""
-#     allowable_bearing_capacity: float
-#     depth_factor: float
-#     water_correction_factor: Optional[float] = None
-#
 
 class AllowableBearingCapacity(ABC):
     MAX_TOL_SETTLEMENT = 25.4
@@ -52,9 +45,9 @@ class AllowableBearingCapacity(ABC):
     @validate_params
     def tol_settlement(
         self,
-        tol_settlement: Annotated[
-            float, MustBeNonNegative(), MustBeLessThanOrEqual(25.4)
-        ],
+        tol_settlement: Annotated[float,
+                                  MustBeNonNegative(),
+                                  MustBeLessThanOrEqual(25.4),],
     ):
         self._tol_settlement = tol_settlement
 
@@ -75,11 +68,6 @@ class AllowableBearingCapacity(ABC):
         !!! info "Added in v0.12.0"
         """
         return self._bearing_capacity()
-
-    @round_(ndigits=1)
-    def allowable_applied_load(self) -> float:
-        """Calculate the allowable applied load on the foundation."""
-        return self._bearing_capacity() * self.foundation_size.foundation_area()
 
     @abstractmethod
     def _bearing_capacity(self) -> float: ...

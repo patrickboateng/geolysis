@@ -1,6 +1,6 @@
 # Terzaghi Allowable Bearing Capacity
 
-## Terzaghi Bearing Capacity for pad foundation
+## Bearing Capacity for pad foundation
 
 $
 q_a(kPa) = 12N \dfrac{1}{c_w f_d}\left(\dfrac{S}{25.4}\right),
@@ -18,7 +18,7 @@ $c_w = 2 - \dfrac{D_w}{2B} \le 2, D_w \gt D_f$
 
 $c_w = 2 - \dfrac{D_f}{2B} \le 2, D_w \le D_f$
 
-## Terzaghi Bearing Capacity for mat foundation
+## Bearing Capacity for mat foundation
 
 $q_a(kPa) = 8N\dfrac{1}{c_w f_d}\left(\dfrac{S}{25.4}\right)$
 

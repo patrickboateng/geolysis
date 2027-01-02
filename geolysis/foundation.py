@@ -1,6 +1,6 @@
 import enum
 from abc import ABC, abstractmethod
-from typing import Annotated, Optional, TypeVar
+from typing import Annotated, Optional
 
 from func_validator import (
     DependsOn,
@@ -24,8 +24,6 @@ __all__ = [
     "SquareFooting",
     "RectangularFooting",
 ]
-
-T = TypeVar("T")
 
 
 class Shape(AbstractStrEnum):
@@ -52,8 +50,7 @@ class Shape(AbstractStrEnum):
 
 
 class FoundationType(AbstractStrEnum):
-    """
-    Enumeration of foundation types.
+    """Enumeration of foundation types.
 
     Each member represents a common type of foundation used in
     geotechnical engineering. Some members have aliases for
@@ -175,7 +172,7 @@ class CircularFooting(FootingSize):
         """Diameter of foundation footing (m)."""
         return self.diameter
 
-    # Not checking for positive as diameter setter already does that
+    # Not checking for positive because diameter setter already does that.
     @width.setter
     def width(self, width: float):
         self.diameter = width

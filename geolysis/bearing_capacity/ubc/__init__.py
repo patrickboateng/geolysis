@@ -42,7 +42,7 @@ class UBCMethod(AbstractStrEnum):
     """Vesic's method for calculating ultimate bearing capacity."""
 
 
-ubc_classes = {
+_UBC_CLASSES = {
     UBCMethod.TERZAGHI: {
         Shape.STRIP: TerzaghiUBC4StripFooting,
         Shape.CIRCLE: TerzaghiUBC4CircularFooting,
@@ -61,7 +61,6 @@ def create_ubc_4_all_soils(
     depth: float,
     width: float,
     length: Optional[float] = None,
-    # factor_of_safety: float = 3.0,
     saturated_unit_wgt: float = 20.5,
     eccentricity: float = 0.0,
     ground_water_level: Optional[float] = inf,
@@ -112,17 +111,14 @@ def create_ubc_4_all_soils(
         ground_water_level=ground_water_level,
         shape=shape,
     )
-    ubc_class = ubc_classes[ubc_method]
+    ubc_class = _UBC_CLASSES[ubc_method]
 
     if ubc_method == UBCMethod.TERZAGHI:
-        ubc_class = ubc_classes[ubc_method][fnd_size.footing_shape]
+        ubc_class = _UBC_CLASSES[ubc_method][fnd_size.footing_shape]
 
-    return ubc_class(
-        friction_angle=friction_angle,
-        cohesion=cohesion,
-        moist_unit_wgt=moist_unit_wgt,
-        # factor_of_safety=factor_of_safety,
-        saturated_unit_wgt=saturated_unit_wgt,
-        foundation_size=fnd_size,
-        apply_local_shear=apply_local_shear,
-    )
+    return ubc_class(friction_angle=friction_angle,
+                     cohesion=cohesion,
+                     moist_unit_wgt=moist_unit_wgt,
+                     saturated_unit_wgt=saturated_unit_wgt,
+                     foundation_size=fnd_size,
+                     apply_local_shear=apply_local_shear,)

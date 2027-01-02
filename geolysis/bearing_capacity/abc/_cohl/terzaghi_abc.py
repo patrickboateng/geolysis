@@ -8,9 +8,8 @@ class TerzaghiABC4PadFoundation(AllowableBearingCapacity):
     """Allowable bearing capacity for pad foundation on cohesionless
     soils according to `Terzaghi & Peck (1948)`.
 
-    See [implementation](../formulas/allowable-bearing-capacity.md/#terzaghi-bearing-capacity-for-pad-foundation)
+    See [implementation](../formulas/) #TODO: fix the link
     for more details on bearing capacity equation used.
-
     """
 
     def __init__(
@@ -27,11 +26,9 @@ class TerzaghiABC4PadFoundation(AllowableBearingCapacity):
         :param tol_settlement: Tolerable settlement of foundation (mm).
         :param foundation_size: Size of the foundation.
         """
-        super().__init__(
-            corrected_spt_n_value=corrected_spt_n_value,
-            tol_settlement=tol_settlement,
-            foundation_size=foundation_size,
-        )
+        super().__init__(corrected_spt_n_value=corrected_spt_n_value,
+                         tol_settlement=tol_settlement,
+                         foundation_size=foundation_size,)
 
     def _fd(self) -> float:
         """Calculate the depth factor."""
@@ -65,30 +62,28 @@ class TerzaghiABC4PadFoundation(AllowableBearingCapacity):
         width = self.foundation_size.width
 
         if width <= 1.2:
-            return 12 * n_corr * (1 / (self._cw() * self._fd())) * self._sr()
-
-        return (
-            8
-            * n_corr
-            * ((3.28 * width + 1) / (3.28 * width)) ** 2
-            * (1 / (self._cw() * self._fd()))
-            * self._sr()
-        )
+            _abc = 12 * n_corr * (1 / (self._cw() * self._fd())) * self._sr()
+        else:
+            _abc = (
+                8
+                * n_corr
+                * ((3.28 * width + 1) / (3.28 * width)) ** 2
+                * (1 / (self._cw() * self._fd()))
+                * self._sr()
+            )
+        return _abc
 
 
 class TerzaghiABC4MatFoundation(TerzaghiABC4PadFoundation):
     """Allowable bearing capacity for mat foundation on cohesionless
     soils according to `Terzaghi & Peck (1948)`.
 
-    See [implementation](../formulas/allowable-bearing-capacity.md/#terzaghi-bearing-capacity-for-mat-foundation)
+    See [implementation](../formulas/) #TODO: fix the link
     for more details on bearing capacity equation used.
-
     """
 
     @round_(ndigits=2)
     def _bearing_capacity(self):
-        """
-        Calculates the allowable bearing capacity of the mat foundation.
-        """
+        """Calculates the allowable bearing capacity of the mat foundation."""
         n_corr = self.corrected_spt_n_value
         return 8 * n_corr * (1 / (self._cw() * self._fd())) * self._sr()

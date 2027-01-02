@@ -178,11 +178,10 @@ class USCSSymbol(_Clf):
 
 
 class AASHTOSymbol(_Clf):
-    """
-    AASHTO soil classification symbols and descriptions.
+    """AASHTO soil classification symbols and descriptions.
 
-    Each member represents a standard AASHTO soil class used in
-    pavement and highway engineering.
+    Each member represents a standard AASHTO soil class used in pavement and
+    highway engineering.
     """
 
     A_1_a = ("A-1-a", "Stone fragments, gravel, and sand")
@@ -256,8 +255,8 @@ class AtterbergLimits:
 
     @property
     def liquid_limit(self) -> float:
-        """
-        Water content beyond which soils flows under their own weight (%).
+        """Water content beyond which soils flows under their own
+        weight (%).
         """
         return self._liquid_limit
 
@@ -268,8 +267,8 @@ class AtterbergLimits:
 
     @property
     def plastic_limit(self) -> float:
-        """
-        Water content at which plastic deformation can be initiated (%).
+        """Water content at which plastic deformation can be
+        initiated (%).
         """
         return self._plastic_limit
 
@@ -391,53 +390,6 @@ class _SizeDistribution(NamedTuple):
         # return all((self.d_10, self.d_30, self.d_60))
         return all(self)
 
-
-# class _SizeDistribution:
-#     """Particle size distribution of soil sample.
-#
-#     Features obtained from the Particle Size Distribution graph.
-#     """
-#
-#     def __init__(self, d_10: float, d_30: float, d_60: float):
-#         self.d_10 = d_10
-#         self.d_30 = d_30
-#         self.d_60 = d_60
-#
-#     def __iter__(self):
-#         return iter([self.d_10, self.d_30, self.d_60])
-#
-#     @property
-#     def coeff_of_curvature(self) -> float:
-#         return (self.d_30**2.0) / (self.d_60 * self.d_10)
-#
-#     @property
-#     def coeff_of_uniformity(self) -> float:
-#         return self.d_60 / self.d_10
-#
-#     def grade(self, coarse_soil: USCSSymbol) -> USCSSymbol:
-#         """Grade of soil sample. Soil grade can either be well graded or
-#         poorly graded.
-#
-#         :param coarse_soil: Coarse fraction of the soil sample.
-#         """
-#         if coarse_soil is USCSSymbol.GRAVEL:
-#             if 1 < self.coeff_of_curvature < 3 and self.coeff_of_uniformity >= 4:
-#                 grade = USCSSymbol.WELL_GRADED
-#             else:
-#                 grade = USCSSymbol.POORLY_GRADED
-#             return grade
-#
-#         # coarse soil is sand
-#         if 1 < self.coeff_of_curvature < 3 and self.coeff_of_uniformity >= 6:
-#             grade = USCSSymbol.WELL_GRADED
-#         else:
-#             grade = USCSSymbol.POORLY_GRADED
-#         return grade
-#
-#     def has_particle_sizes(self) -> bool:
-#         """Checks if particle sizes are provided."""
-#         return all((self.d_10, self.d_30, self.d_60))
-#
 
 class PSD:
     """Quantitative proportions by mass of various sizes of particles
@@ -736,10 +688,9 @@ class USCS:
             soil_clf = USCSSymbol[soil_clf]
 
         if isinstance(soil_clf, USCSSymbol):
-            soil_clf = USCSResult(
-                symbol=soil_clf.symbol,
-                description=soil_clf.description,
-            )
+            soil_clf = USCSResult(symbol=soil_clf.symbol,
+                                  description=soil_clf.description,)
+
         else:
             # Handling tuple or list case for dual classification
             first_clf, second_clf = map(lambda clf: USCSSymbol[clf], soil_clf)
@@ -752,10 +703,12 @@ class USCS:
     def _classify(self) -> USCSSymbol | str | Sequence[str]:
         # Fine-grained, Run Atterberg
         if self.psd.fines > 50.0:
-            return self._fine_soil_classifier()
+            _clf = self._fine_soil_classifier()
         # Coarse grained, Run Sieve Analysis
         # Gravel or Sand
-        return self._coarse_soil_classifier()
+        else:
+            _clf = self._coarse_soil_classifier()
+        return _clf
 
     def _fine_soil_classifier(self) -> USCSSymbol:
         liquid_lmt = self.atterberg_limits.liquid_limit

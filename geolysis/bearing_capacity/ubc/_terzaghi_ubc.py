@@ -1,4 +1,5 @@
-from geolysis.utils import cosdeg, cotdeg, deg2rad, exp, isclose, pi, round_, tandeg
+from geolysis.utils import (cosdeg, cotdeg, deg2rad,
+                            exp, isclose, pi, round_, tandeg)
 
 from ._core import UltimateBearingCapacity
 
@@ -16,8 +17,10 @@ class TerzaghiBearingCapacityFactors:
     @round_(ndigits=2)
     def n_c(cls, friction_angle: float) -> float:
         if isclose(friction_angle, 0.0):
-            return 5.7
-        return cotdeg(friction_angle) * (cls.n_q(friction_angle) - 1.0)
+            _n_c = 5.7
+        else:
+            _n_c = cotdeg(friction_angle) * (cls.n_q(friction_angle) - 1.0)
+        return _n_c
 
     @classmethod
     @round_(ndigits=2)
@@ -54,13 +57,13 @@ class TerzaghiUBC4StripFooting(TerzaghiUltimateBearingCapacity):
     """Ultimate bearing capacity for strip footing according to
     `Terzaghi 1943`.
 
-    See [implementation](../formulas/ultimate-bearing-capacity.md/#terzaghi-bearing-capacity-for-strip-footing)
+    See [implementation](../formulas/) #TODO: fix the link
     for more details on bearing capacity equation used.
     """
 
     @round_(ndigits=2)
     def _bearing_capacity(self) -> float:
-        """Calculates ultimate bearing capacity for strip footing."""
+        r"""Calculates ultimate bearing capacity for strip footing."""
         return (
             self._cohesion_term(1.0)
             + self._surcharge_term()
@@ -72,7 +75,7 @@ class TerzaghiUBC4CircularFooting(TerzaghiUltimateBearingCapacity):
     """Ultimate bearing capacity for circular footing according to
     `Terzaghi 1943`.
 
-    See [implementation](../formulas/ultimate-bearing-capacity.md/#terzaghi-bearing-capacity-for-circular-footing)
+    See [implementation](../formulas/) #TODO: fix the link
     for more details on bearing capacity equation used.
     """
 
@@ -90,7 +93,7 @@ class TerzaghiUBC4SquareFooting(TerzaghiUltimateBearingCapacity):
     """Ultimate bearing capacity for square footing according to
     `Terzaghi 1943``.
 
-    See [implementation](../formulas/ultimate-bearing-capacity.md/#terzaghi-bearing-capacity-for-square-footing)
+    See [implementation](../formulas/) # TODO: fix the link
     for more details on bearing capacity equation used.
     """
 
@@ -107,7 +110,7 @@ class TerzaghiUBC4RectangularFooting(TerzaghiUltimateBearingCapacity):
     r"""Ultimate bearing capacity for rectangular footing according to
     `Terzaghi 1943`.
 
-    See [implementation](../formulas/ultimate-bearing-capacity.md/#terzaghi-bearing-capacity-for-rectangular-footing)
+    See [implementation](../formulas/) #TODO: fix the link
     for more details on bearing capacity equation used.
     """
 

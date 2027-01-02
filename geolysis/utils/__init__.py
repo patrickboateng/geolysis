@@ -1,11 +1,14 @@
 import enum
 import functools
-from typing import Callable
+from typing import Callable, TypeVar
 
 from . import math as m
 from .math import *
 
-__all__ = ["AbstractStrEnum", "round_"] + m.__all__
+__all__ = ["AbstractStrEnum", "round_", "T"] + m.__all__
+
+
+T = TypeVar("T")
 
 
 class StrEnumMeta(enum.EnumMeta):

@@ -1,5 +1,6 @@
 from geolysis.foundation import Shape
-from geolysis.utils import atan, cotdeg, exp, isclose, pi, round_, sindeg, tandeg
+from geolysis.utils import (
+    atan, cotdeg, exp, isclose, pi, round_, sindeg, tandeg)
 
 from ._core import UltimateBearingCapacity
 
@@ -78,14 +79,24 @@ class VesicShapeFactors:
 class VesicDepthFactors:
 
     @classmethod
-    def _d_c(cls, friction_angle: float, f_depth: float, f_width: float) -> float:
+    def _d_c(
+        cls,
+        friction_angle: float,
+        f_depth: float,
+        f_width: float,
+    ) -> float:
         d_q = cls.d_q(friction_angle, f_depth, f_width)
         n_c = VesicBearingCapacityFactors.n_c(friction_angle)
         return d_q - ((1.0 - d_q) / (n_c * tandeg(friction_angle)))
 
     @classmethod
     @round_(ndigits=3)
-    def d_c(cls, friction_angle: float, f_depth: float, f_width: float) -> float:
+    def d_c(
+        cls,
+        friction_angle: float,
+        f_depth: float,
+        f_width: float,
+    ) -> float:
         d2w = round(f_depth / f_width, 1)
 
         if d2w <= 1.0:
@@ -103,7 +114,12 @@ class VesicDepthFactors:
 
     @classmethod
     @round_(ndigits=3)
-    def d_q(cls, friction_angle: float, f_depth: float, f_width: float) -> float:
+    def d_q(
+        cls,
+        friction_angle: float,
+        f_depth: float,
+        f_width: float,
+    ) -> float:
         d2w = f_depth / f_width
 
         if d2w <= 1.0:
@@ -157,7 +173,7 @@ class VesicInclinationFactors:
 class VesicUltimateBearingCapacity(UltimateBearingCapacity):
     """Ultimate bearing capacity for soils according to `Vesic (1973)`.
 
-    See [implementation](../formulas/ultimate-bearing-capacity.md/#vesic-bearing-capacity)
+    See [implementation](../formulas/) # TODO: fix the link
     for more details on bearing capacity equation used.
     """
 
@@ -224,4 +240,5 @@ class VesicUltimateBearingCapacity(UltimateBearingCapacity):
     @property
     def i_gamma(self) -> float:
         r"""Inclination factor $I_{\gamma}$."""
-        return VesicInclinationFactors.i_gamma(self.friction_angle, self.load_angle)
+        return VesicInclinationFactors.i_gamma(self.friction_angle,
+                                               self.load_angle)

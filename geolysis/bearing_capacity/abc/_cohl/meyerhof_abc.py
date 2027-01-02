@@ -8,7 +8,7 @@ class MeyerhofABC4PadFoundation(AllowableBearingCapacity):
     """Allowable bearing capacity for pad foundation on cohesionless
     soils according to `Meyerhof (1956)`.
 
-    See [implementation](../formulas/allowable-bearing-capacity.md/#meyerhof-bearing-capacity-for-pad-foundation)
+    See [implementation](/formulas/) #TODO: fix the link
     for more details on bearing capacity equation used.
 
     """
@@ -36,29 +36,29 @@ class MeyerhofABC4PadFoundation(AllowableBearingCapacity):
 
     @round_(ndigits=2)
     def _bearing_capacity(self):
-        """
-        Calculates the allowable bearing capacity of the pad foundation.
-        """
+        """Calculates the allowable bearing capacity of the pad foundation."""
         n_corr = self.corrected_spt_n_value
         width = self.foundation_size.width
 
         if width <= 1.2:
-            return 12 * n_corr * self._fd() * self._sr()
+            _bc = 12 * n_corr * self._fd() * self._sr()
 
-        return (
-            8
-            * n_corr
-            * ((3.28 * width + 1) / (3.28 * width)) ** 2
-            * self._fd()
-            * self._sr()
-        )
+        else:
+            _bc = (
+                8
+                * n_corr
+                * ((3.28 * width + 1) / (3.28 * width)) ** 2
+                * self._fd()
+                * self._sr()
+            )
+        return _bc
 
 
 class MeyerhofABC4MatFoundation(MeyerhofABC4PadFoundation):
     """Allowable bearing capacity for mat foundation on cohesionless
     soils according to `Meyerhof (1956)`.
 
-    See [implementation](../formulas/allowable-bearing-capacity.md/#meyerhof-bearing-capacity-for-mat-foundation)
+    See [implementation](../formulas/) #TODO: fix the link
     for more details on bearing capacity equation used.
 
     """

@@ -8,8 +8,7 @@ from geolysis.utils import arctandeg, isinf, round_, tandeg
 
 
 class UBCMixin:
-    """
-    A mixin class for ultimate bearing capacity which implements the
+    """A mixin class for ultimate bearing capacity which implements the
     `ultimate_bearing_method` method.
     """
 
@@ -142,8 +141,10 @@ class UltimateBearingCapacity(UBCMixin, ABC):
         $$C^{'} = \dfrac{2}{3} \cdot C$$
         """
         if self.apply_local_shear:
-            return (2.0 / 3.0) * self._cohesion
-        return self._cohesion
+            _coh = (2.0 / 3.0) * self._cohesion
+        else:
+            _coh = self._cohesion
+        return _coh
 
     @cohesion.setter
     @validate_params
@@ -157,7 +158,10 @@ class UltimateBearingCapacity(UBCMixin, ABC):
 
     @moist_unit_wgt.setter
     @validate_params
-    def moist_unit_wgt(self, moist_unit_wgt: Annotated[float, MustBePositive()]):
+    def moist_unit_wgt(
+            self,
+            moist_unit_wgt: Annotated[float, MustBePositive()]
+    ):
         self._moist_unit_wgt = moist_unit_wgt
 
     @property

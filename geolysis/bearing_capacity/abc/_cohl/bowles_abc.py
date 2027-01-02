@@ -8,9 +8,8 @@ class BowlesABC4PadFoundation(AllowableBearingCapacity):
     r"""Allowable bearing capacity for pad foundation on cohesionless
     soils according to `Bowles (1997)`.
 
-    See [implementation](../formulas/allowable-bearing-capacity.md/#bowles-bearing-capacity-for-pad-foundation)
+    See [implementation](../formulas/abc/bowles/)
     for more details on bearing capacity equation used.
-
     """
 
     def __init__(
@@ -28,11 +27,9 @@ class BowlesABC4PadFoundation(AllowableBearingCapacity):
         :param tol_settlement: Tolerable settlement of foundation (mm).
         :param foundation_size: Size of the foundation.
         """
-        super().__init__(
-            corrected_spt_n_value=corrected_spt_n_value,
-            tol_settlement=tol_settlement,
-            foundation_size=foundation_size,
-        )
+        super().__init__(corrected_spt_n_value=corrected_spt_n_value,
+                         tol_settlement=tol_settlement,
+                         foundation_size=foundation_size,)
 
     @round_(ndigits=2)
     def _bearing_capacity(self) -> float:
@@ -43,22 +40,23 @@ class BowlesABC4PadFoundation(AllowableBearingCapacity):
         width = self.foundation_size.width
 
         if width <= 1.2:
-            return 19.16 * n_corr * self._fd() * self._sr()
-
-        return (
-            11.98
-            * n_corr
-            * ((3.28 * width + 1) / (3.28 * width)) ** 2
-            * self._fd()
-            * self._sr()
-        )
+            _bc = 19.16 * n_corr * self._fd() * self._sr()
+        else:
+            _bc = (
+                11.98
+                * n_corr
+                * ((3.28 * width + 1) / (3.28 * width)) ** 2
+                * self._fd()  # depth factor
+                * self._sr()  # settlement ratio
+            )
+        return _bc
 
 
 class BowlesABC4MatFoundation(BowlesABC4PadFoundation):
     r"""Allowable bearing capacity for mat foundation on cohesionless
     soils according to `Bowles (1997)`.
 
-    See [implementation](../formulas/allowable-bearing-capacity.md/#bowles-bearing-capacity-for-mat-foundation)
+    See [implementation](/formulas) #TODO: Fix link
     for more details on bearing capacity equation used.
 
     """

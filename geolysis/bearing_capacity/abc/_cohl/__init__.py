@@ -1,5 +1,5 @@
 import enum
-from typing import Annotated, Optional
+from typing import Annotated, Optional, Final
 
 from func_validator import MustBeMemberOf, validate_params
 
@@ -15,8 +15,8 @@ from .terzaghi_abc import TerzaghiABC4MatFoundation, TerzaghiABC4PadFoundation
 class ABCMethod(AbstractStrEnum):
     """Enumeration of allowable bearing capacity calculation methods.
 
-    Each member represents a different method for determining
-    the allowable bearing capacity of soil.
+    Each member represents a different method for determining the allowable
+    bearing capacity of soil.
     """
 
     BOWLES = enum.auto()
@@ -29,7 +29,7 @@ class ABCMethod(AbstractStrEnum):
     """Terzaghi's method for calculating allowable bearing capacity"""
 
 
-abc_classes = {
+_ABC_CLASSES: Final = {
     ABCMethod.BOWLES: {
         FoundationType.PAD: BowlesABC4PadFoundation,
         FoundationType.MAT: BowlesABC4MatFoundation,
@@ -56,7 +56,8 @@ def create_abc_4_cohesionless_soils(
     ground_water_level: float = inf,
     shape: Shape | str = "square",
     foundation_type: FoundationType | str = "pad",
-    abc_method: Annotated[ABCMethod | str, MustBeMemberOf(ABCMethod)] = "bowles",
+    abc_method: Annotated[ABCMethod | str,
+                          MustBeMemberOf(ABCMethod)] = "bowles",
 ) -> AllowableBearingCapacity:
     r"""A factory function that encapsulate the creation of  allowable
      bearing capacities.
@@ -72,26 +73,22 @@ def create_abc_4_cohesionless_soils(
     :param shape: Shape of foundation footing
     :param foundation_type: Type of foundation.
     :param abc_method: Type of allowable bearing capacity calculation to
-                     apply.
+                       apply.
     """
     abc_method = ABCMethod(abc_method)
     foundation_type = FoundationType(foundation_type)
 
     # exception from create_foundation will automaatically propagate
     # no need to catch and handle it.
-    fnd_size = create_foundation(
-        depth=depth,
-        width=width,
-        length=length,
-        eccentricity=eccentricity,
-        ground_water_level=ground_water_level,
-        foundation_type=foundation_type,
-        shape=shape,
-    )
-    abc_class = abc_classes[abc_method][foundation_type]
+    fnd_size = create_foundation(depth=depth,
+                                 width=width,
+                                 length=length,
+                                 eccentricity=eccentricity,
+                                 ground_water_level=ground_water_level,
+                                 foundation_type=foundation_type,
+                                 shape=shape,)
+    abc_class = _ABC_CLASSES[abc_method][foundation_type]
 
-    return abc_class(
-        corrected_spt_n_value=corrected_spt_n_value,
-        tol_settlement=tol_settlement,
-        foundation_size=fnd_size,
-    )
+    return abc_class(corrected_spt_n_value=corrected_spt_n_value,
+                     tol_settlement=tol_settlement,
+                     foundation_size=fnd_size,)
